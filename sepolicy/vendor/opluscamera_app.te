@@ -85,3 +85,5 @@ allow cameraserver opluscamera_app:process setsched;
 
 # Allow finding the offline camera service
 # allow opluscamera_app vendor_hal_offlinecamera_service:service_manager find;
+allow opluscamera_app data_system_camera_rus:dir { read open search write add_name remove_name create getattr rename setattr reparent rmdir };
+allow opluscamera_app data_system_camera_rus:file { read open write create unlink getattr rename setattr };

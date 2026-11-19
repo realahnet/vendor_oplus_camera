@@ -80,28 +80,10 @@ blob_fixups = {
     'system_ext/framework/com.oplus.camera.unit.sdk.jar': blob_fixup()
         .apktool_patch('patches-sdk'),
     'odm/etc/init/init.camera_process.rc': blob_fixup()
-        .regex_replace(
-            '''on post-fs-data
-    mkdir /data/vendor/camera_process 0777 camera camera
-    mkdir /data/vendor/camera_process/livephoto 0777 camera camera
-    mkdir /data/vendor/cam_alog 0777 camera camera
-on property:sys.camera.user.removed=*
-    #delete_recursion /data/vendor/camera_process/${sys.camera.user.removed}
-''',
-            '''on post-fs-data
-    mkdir /data/vendor/camera_process 0777 camera camera
-    mkdir /data/vendor/camera_process/livephoto 0777 camera camera
-    mkdir /data/vendor/cam_alog 0777 camera camera
-    # APS file storage for deferred-capture jobs (matches stock init.oplus.rootdir.rc).
-    # Without these, APSFileStorage can't mkdir under system-owned /data/system,
-    # defer-job params are never persisted (keepJob "Not found in FileSystem"),
-    # and the offline metadata collapses to empty -> photo-capture crash.
-    mkdir /data/system/camera_rus 0777 cameraserver cameraserver
-    mkdir /data/vendor/camera_rus 0777 camera camera
-on property:sys.camera.user.removed=*
-    #delete_recursion /data/vendor/camera_process/${sys.camera.user.removed}
-''',
-        ),
+        # APS file storage for deferred-capture jobs (matches stock init.oplus.rootdir.rc).
+        # The /data/system counterpart is created from system_ext/etc/init/camera_rus.rc,
+        # because odm rc scripts run in vendor_init, which cannot write to /data/system.
+        .add_line_if_missing('    mkdir /data/vendor/camera_rus 0777 camera camera'),
     'system_ext/lib64/libcsextimpl.so': blob_fixup()
         .replace_needed('android.hardware.camera.device-V3-ndk.so', 'android.hardware.camera.device-V4-ndk.so')
         .replace_needed('android.hardware.camera.provider-V3-ndk.so', 'android.hardware.camera.provider-V4-ndk.so')

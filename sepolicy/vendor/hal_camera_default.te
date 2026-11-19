@@ -20,3 +20,5 @@ allow hal_camera_default vendor_proc_oplus_scheduler:dir search;
 
 # SoC ID property
 get_prop(hal_camera_default, vendor_soc_id_prop)
+allow hal_camera_default data_system_camera_rus:dir { read open search write add_name remove_name create getattr rename setattr rmdir };
+allow hal_camera_default data_system_camera_rus:file { read open write create unlink getattr rename setattr };
